@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Modern Living</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f6f6f6',
+                            100: '#e7e7e7',
+                            900: '#1a1a1a',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 20px 40px -15px rgba(0,0,0,0.05)',
+                        'glow': '0 0 20px rgba(0,0,0,0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Utilities */
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fafafa; color: #1a1a1a; overflow-x: hidden; }
+        
+        /* Glassmorphism */
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.3); }
+        
+        /* Hide Scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Scroll Reveal Animation Classes */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        
+        /* Loader */
+        #loader { transition: opacity 0.5s ease-out, visibility 0.5s ease-out; }
+        .spinner { border: 2px solid #e7e7e7; border-top: 2px solid #1a1a1a; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Animated Background */
+        .bg-animated { background: linear-gradient(-45deg, #f3f4f6, #e5e7eb, #f9fafb, #ffffff); background-size: 400% 400%; animation: gradientBG 15s ease infinite; }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ⏳ Page Loader -->
+    <div id="loader" class="fixed inset-0 z-[100] bg-white flex items-center justify-center">
+        <div class="flex flex-col items-center gap-4">
+            <div class="spinner"></div>
+            <p class="text-xs tracking-[0.2em] text-gray-500 font-medium uppercase">Aura is loading</p>
+        </div>
+    </div>
+
+    <!-- 🔝 Navbar -->
+    <nav id="navbar" class="fixed w-full z-40 transition-all duration-300 py-4 px-6 md:px-12 bg-transparent">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold tracking-tighter text-brand-900">AURA.</a>
+            
+            <div class="hidden md:flex gap-8 text-sm font-medium text-gray-600">
+                <a href="#" class="hover:text-black transition-colors">Home</a>
+                <a href="#shop" class="hover:text-black transition-colors">Shop</a>
+                <a href="#categories" class="hover:text-black transition-colors">Categories</a>
+                <a href="#footer" class="hover:text-black transition-colors">Contact</a>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <button class="text-gray-600 hover:text-black transition transform hover:scale-110"><i class="fas fa-search"></i></button>
+                <button onclick="toggleCart()" class="relative text-gray-600 hover:text-black transition transform hover:scale-110">
+                    <i class="fas fa-shopping-bag text-xl"></i>
+                    <span id="cartBadge" class="absolute -top-1 -right-2 bg-black text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center opacity-0 transition-opacity">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🛒 Cart Sidebar -->
+    <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <div id="cartSidebar" class="fixed top-0 right-0 h-full w-full md:w-[400px] bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] flex flex-col">
+        <div class="p-6 border-b flex justify-between items-center">
+            <h2 class="text-xl font-semibold">Your Cart</h2>
+            <button onclick="toggleCart()" class="text-gray-400 hover:text-black"><i class="fas fa-times text-xl"></i></button>
+        </div>
+        <div id="cartItems" class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+            <!-- Cart Items injected via JS -->
+            <div class="h-full flex flex-col items-center justify-center text-gray-400 space-y-4 hidden" id="emptyCartMsg">
+                <i class="fas fa-shopping-bag text-4xl"></i>
+                <p>Your cart is empty.</p>
+            </div>
+        </div>
+        <div class="p-6 border-t bg-gray-50">
+            <div class="flex justify-between items-center mb-4 text-lg font-semibold">
+                <span>Total</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="w-full bg-black text-white py-4 rounded-full font-medium hover:bg-gray-800 transition transform hover:scale-[1.02] shadow-lg">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- 💎 Product Detail Modal -->
+    <div id="modalOverlay" onclick="closeModal()" class="fixed inset-0 bg-black/40 backdrop-blur-md z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+        <div id="productModal" onclick="event.stopPropagation()" class="bg-white rounded-3xl overflow-hidden w-full max-w-4xl max-h-[90vh] flex flex-col md:flex-row transform scale-95 opacity-0 transition-all duration-500 shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 bg-white/80 w-8 h-8 rounded-full flex items-center justify-center text-black hover:bg-gray-200"><i class="fas fa-times"></i></button>
+            <div class="w-full md:w-1/2 h-64 md:h-auto bg-gray-100 overflow-hidden">
+                <img id="modalImg" src="" alt="Product" class="w-full h-full object-cover">
+            </div>
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+                <span class="text-xs font-bold tracking-widest text-gray-400 uppercase mb-2">Premium</span>
+                <h2 id="modalTitle" class="text-3xl font-bold mb-2">Product Title</h2>
+                <p id="modalPrice" class="text-xl text-gray-600 mb-6">$0.00</p>
+                <p class="text-gray-500 mb-8 leading-relaxed text-sm">Crafted with precision and designed for the modern aesthetic. This piece perfectly balances form and function, elevating your everyday experience.</p>
+                <button id="modalAddBtn" class="w-full bg-black text-white py-4 rounded-full font-medium hover:bg-gray-800 transition flex justify-center items-center gap-2">
+                    <i class="fas fa-plus"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🎬 Hero Section -->
+    <header class="relative h-screen flex items-center justify-center overflow-hidden bg-animated">
+        <div class="absolute inset-0 z-0">
+            <!-- Subtle abstract shapes or just keep gradient -->
+            <img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Interior" class="w-full h-full object-cover opacity-20 mix-blend-multiply">
+        </div>
+        <div class="relative z-10 text-center px-4 max-w-3xl mx-auto mt-16 reveal">
+            <span class="text-sm font-semibold tracking-[0.2em] text-gray-500 uppercase block mb-4">Curated Aesthetics</span>
+            <h1 class="text-5xl md:text-7xl font-bold tracking-tight text-brand-900 mb-6 leading-tight">Modern Shopping <br/><span class="text-gray-400 text-4xl md:text-6xl">Redefined.</span></h1>
+            <p class="text-lg text-gray-600 mb-10 max-w-xl mx-auto">Discover our latest collection of premium essentials designed to elevate your living space and daily rituals.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#shop" class="bg-black text-white px-8 py-4 rounded-full font-medium hover:bg-gray-800 transition transform hover:-translate-y-1 shadow-lg hover:shadow-xl">Explore Collection</a>
+                <a href="#categories" class="bg-white text-black px-8 py-4 rounded-full font-medium hover:bg-gray-50 transition transform hover:-translate-y-1 shadow-sm border border-gray-200">View Categories</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 📂 Categories Section -->
+    <section id="categories" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="flex justify-between items-end mb-12 reveal">
+                <h2 class="text-3xl font-bold tracking-tight">Shop by Category</h2>
+                <a href="#" class="text-sm font-medium border-b border-black pb-1 hover:text-gray-500 transition">View All</a>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+                <!-- Cat 1 -->
+                <div class="group relative aspect-square rounded-2xl overflow-hidden cursor-pointer reveal">
+                    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" alt="Furniture">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 transition group-hover:opacity-100"></div>
+                    <h3 class="absolute bottom-6 left-6 text-white text-xl font-medium">Furniture</h3>
+                </div>
+                <!-- Cat 2 -->
+                <div class="group relative aspect-square rounded-2xl overflow-hidden cursor-pointer reveal" style="transition-delay: 100ms;">
+                    <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" alt="Decor">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 transition group-hover:opacity-100"></div>
+                    <h3 class="absolute bottom-6 left-6 text-white text-xl font-medium">Decor</h3>
+                </div>
+                <!-- Cat 3 -->
+                <div class="group relative aspect-square rounded-2xl overflow-hidden cursor-pointer reveal" style="transition-delay: 200ms;">
+                    <img src="https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" alt="Lighting">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 transition group-hover:opacity-100"></div>
+                    <h3 class="absolute bottom-6 left-6 text-white text-xl font-medium">Lighting</h3>
+                </div>
+                <!-- Cat 4 -->
+                <div class="group relative aspect-square rounded-2xl overflow-hidden cursor-pointer reveal" style="transition-delay: 300ms;">
+                    <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" alt="Kitchen">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 transition group-hover:opacity-100"></div>
+                    <h3 class="absolute bottom-6 left-6 text-white text-xl font-medium">Kitchen</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🎞️ Featured Carousel -->
+    <section class="py-24 bg-gray-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 mb-12 reveal">
+            <h2 class="text-3xl font-bold tracking-tight">Trending Now</h2>
+        </div>
+        <!-- Horizontal Scroll Container -->
+        <div class="flex overflow-x-auto gap-8 px-6 md:px-12 pb-12 snap-x snap-mandatory no-scrollbar reveal" id="carousel">
+            <!-- Injected via JS -->
+        </div>
+    </section>
+
+    <!-- 🛍️ Product Grid Section -->
+    <section id="shop" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold tracking-tight mb-4">New Arrivals</h2>
+                <p class="text-gray-500">Thoughtfully designed pieces for your everyday life.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16" id="productGrid">
+                <!-- Products injected via JS -->
+            </div>
+            
+            <div class="mt-20 flex justify-center reveal">
+                <button class="border border-black text-black px-10 py-4 rounded-full font-medium hover:bg-black hover:text-white transition duration-300">Load More</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 📩 Newsletter Section -->
+    <section class="py-24 bg-black text-white relative overflow-hidden reveal">
+        <div class="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')] bg-cover bg-center"></div>
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <h2 class="text-4xl font-bold mb-4">Join the Aura Club</h2>
+            <p class="text-gray-400 mb-10 max-w-lg mx-auto">Subscribe to receive updates, access to exclusive deals, and more. Unsubscribe anytime.</p>
+            <form class="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto" onsubmit="event.preventDefault(); alert('Subscribed!');">
+                <input type="email" placeholder="Enter your email" required class="bg-white/10 border border-white/20 text-white px-6 py-4 rounded-full focus:outline-none focus:border-white transition flex-1 backdrop-blur-sm placeholder-gray-400">
+                <button type="submit" class="bg-white text-black px-8 py-4 rounded-full font-medium hover:bg-gray-200 transition">Subscribe</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 🔻 Footer -->
+    <footer id="footer" class="bg-white pt-24 pb-12 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16 reveal">
+            <div class="col-span-1 md:col-span-2">
+                <a href="#" class="text-2xl font-bold tracking-tighter text-black mb-6 block">AURA.</a>
+                <p class="text-gray-500 max-w-sm mb-6">Elevating spaces with minimalist design and exceptional quality. Welcome to modern living.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-black hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-black hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-black hover:text-white transition"><i class="fab fa-pinterest-p"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-6 text-sm uppercase tracking-wider">Shop</h4>
+                <ul class="space-y-4 text-gray-500 text-sm">
+                    <li><a href="#" class="hover:text-black transition">All Products</a></li>
+                    <li><a href="#" class="hover:text-black transition">Furniture</a></li>
+                    <li><a href="#" class="hover:text-black transition">Decor</a></li>
+                    <li><a href="#" class="hover:text-black transition">Lighting</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-6 text-sm uppercase tracking-wider">Support</h4>
+                <ul class="space-y-4 text-gray-500 text-sm">
+                    <li><a href="#" class="hover:text-black transition">FAQ</a></li>
+                    <li><a href="#" class="hover:text-black transition">Shipping & Returns</a></li>
+                    <li><a href="#" class="hover:text-black transition">Contact Us</a></li>
+                    <li><a href="#" class="hover:text-black transition">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 md:px-12 pt-8 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400">
+            <p>&copy; 2026 Aura Design. All rights reserved.</p>
+            <div class="flex gap-4 mt-4 md:mt-0 text-xl text-gray-300">
+                <i class="fab fa-cc-visa"></i>
+                <i class="fab fa-cc-mastercard"></i>
+                <i class="fab fa-cc-amex"></i>
+                <i class="fab fa-cc-paypal"></i>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA STATE ---
+        const products = [
+            { id: 1, name: "Minimalist Ceramic Vase", price: 85.00, img: "https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", featured: true },
+            { id: 2, name: "Linen Lounge Chair", price: 549.00, img: "https://images.unsplash.com/photo-1505693314120-0d443867891c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", featured: true },
+            { id: 3, name: "Matte Black Espresso Maker", price: 299.00, img: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", featured: true },
+            { id: 4, name: "Organic Cotton Throw", price: 120.00, img: "https://images.unsplash.com/photo-1580227914421-ebfcf1e50085?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", featured: false },
+            { id: 5, name: "Architectural Desk Lamp", price: 175.00, img: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", featured: false },
+            { id: 6, name: "Stone Cast Planter", price: 95.00, img: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", featured: false },
+        ];
+
+        let cart = [];
+
+        // --- ON LOAD ---
+        window.addEventListener('load', () => {
+            // Hide Loader
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 500);
+
+            renderProducts();
+            renderCarousel();
+            initScrollReveal();
+        });
+
+        // --- NAVBAR SCROLL EFFECT ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('glass', 'shadow-sm');
+                nav.classList.remove('py-4', 'bg-transparent');
+                nav.classList.add('py-2');
+            } else {
+                nav.classList.remove('glass', 'shadow-sm', 'py-2');
+                nav.classList.add('py-4', 'bg-transparent');
+            }
+        });
+
+        // --- RENDER FUNCTIONS ---
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = products.map((p, index) => createProductCard(p, index)).join('');
+        }
+
+        function renderCarousel() {
+            const carousel = document.getElementById('carousel');
+            const featured = products.filter(p => p.featured);
+            carousel.innerHTML = featured.map(p => `
+                <div class="snap-center shrink-0 w-[80vw] sm:w-[400px] cursor-pointer group" onclick="openModal(${p.id})">
+                    <div class="relative aspect-[4/5] rounded-2xl overflow-hidden mb-4 shadow-soft">
+                        <img src="${p.img}" class="w-full h-full object-cover transition duration-1000 group-hover:scale-105" alt="${p.name}">
+                        <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition duration-300"></div>
+                        <button onclick="event.stopPropagation(); addToCart(${p.id})" class="absolute bottom-4 right-4 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-black hover:text-white text-gray-800">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <h3 class="text-lg font-semibold group-hover:text-gray-600 transition">${p.name}</h3>
+                    <p class="text-gray-500">$${p.price.toFixed(2)}</p>
+                </div>
+            `).join('');
+        }
+
+        function createProductCard(product, index) {
+            const delay = (index % 3) * 100; // Stagger effect
+            return `
+                <div class="group cursor-pointer reveal" style="transition-delay: ${delay}ms" onclick="openModal(${product.id})">
+                    <div class="relative aspect-square rounded-2xl overflow-hidden mb-6 bg-gray-100">
+                        <img src="${product.img}" loading="lazy" class="w-full h-full object-cover transition duration-700 transform group-hover:scale-105" alt="${product.name}">
+                        <!-- Hover Actions -->
+                        <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-6">
+                            <button onclick="event.stopPropagation(); addToCart(${product.id})" class="bg-white text-black px-6 py-3 rounded-full font-medium shadow-glow transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 hover:bg-black hover:text-white">
+                                Quick Add
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-lg font-semibold mb-1 group-hover:text-gray-600 transition">${product.name}</h3>
+                            <p class="text-gray-500">$${product.price.toFixed(2)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- CART LOGIC ---
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('cartOverlay');
+            
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                overlay.classList.add('opacity-100');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                overlay.classList.remove('opacity-100');
+            }
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            updateCartUI();
+            
+            // Notification animation on badge
+            const badge = document.getElementById('cartBadge');
+            badge.classList.add('scale-150');
+            setTimeout(() => badge.classList.remove('scale-150'), 200);
+            
+            // Auto open cart
+            if(document.getElementById('cartSidebar').classList.contains('translate-x-full')) {
+                toggleCart();
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateQuantity(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if(item) {
+                item.quantity += delta;
+                if(item.quantity <= 0) removeFromCart(id);
+                else updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cartItems');
+            const emptyMsg = document.getElementById('emptyCartMsg');
+            const totalEl = document.getElementById('cartTotal');
+            const badge = document.getElementById('cartBadge');
+            
+            // Update Badge
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.innerText = totalItems;
+            badge.style.opacity = totalItems > 0 ? '1' : '0';
+
+            // Empty State
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '';
+                cartItemsContainer.appendChild(emptyMsg);
+                emptyMsg.classList.remove('hidden');
+                totalEl.innerText = '$0.00';
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            
+            // Render Items
+            cartItemsContainer.innerHTML = cart.map(item => `
+                <div class="flex gap-4 items-center animate-fade-in">
+                    <img src="${item.img}" class="w-20 h-20 object-cover rounded-xl border" alt="${item.name}">
+                    <div class="flex-1">
+                        <h4 class="font-medium text-sm">${item.name}</h4>
+                        <p class="text-gray-500 text-sm">$${item.price.toFixed(2)}</p>
+                        <div class="flex items-center gap-3 mt-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-gray-100">-</button>
+                            <span class="text-sm w-4 text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="w-6 h-6 rounded-full border flex items-center justify-center hover:bg-gray-100">+</button>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="text-gray-300 hover:text-red-500 transition"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+
+            // Calculate Total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            totalEl.innerText = `$${total.toFixed(2)}`;
+        }
+
+        // --- MODAL LOGIC ---
+        function openModal(id) {
+            const product = products.find(p => p.id === id);
+            if(!product) return;
+
+            document.getElementById('modalImg').src = product.img;
+            document.getElementById('modalTitle').innerText = product.name;
+            document.getElementById('modalPrice').innerText = `$${product.price.toFixed(2)}`;
+            
+            const addBtn = document.getElementById('modalAddBtn');
+            addBtn.onclick = () => {
+                addToCart(product.id);
+                closeModal();
+            };
+
+            const overlay = document.getElementById('modalOverlay');
+            const modal = document.getElementById('productModal');
+            
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                modal.classList.remove('scale-95', 'opacity-0');
+                modal.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            const modal = document.getElementById('productModal');
+            
+            modal.classList.remove('scale-100', 'opacity-100');
+            modal.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+            }, 300);
+        }
+
+        // --- SCROLL REVEAL ANIMATION ---
+        function initScrollReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            });
+
+            reveals.forEach(reveal => observer.observe(reveal));
+        }
+    </script>
+</body>
+</html>
